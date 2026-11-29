@@ -10,8 +10,16 @@ a desktop program links `libpython`.
 
 ## Releases
 
-One zip per tag, named after it, for example `cpython-3.11.8_numpy-2.4.6_emsdk-6.0.10-r1.zip`, with
-`SHA256SUMS` next to it:
+Each [release](https://github.com/canestudios/cpython-emscripten-static/releases) is one zip named after its tag,
+for example `cpython-3.11.8_numpy-2.4.6_emsdk-6.0.10-r2.zip`, with `SHA256SUMS` next to it. Download both from the
+release's page, or with the GitHub CLI, and check the zip:
+
+```bash
+gh release download --repo canestudios/cpython-emscripten-static   # the latest release; name a tag for another
+sha256sum -c SHA256SUMS
+```
+
+The zip holds:
 
 | Path | What |
 | --- | --- |
@@ -83,6 +91,7 @@ reused, and the repository keeps releases immutable.
 
 Release `-r1` was built before the folder independence above and before this repository was renamed from
 `unrealpy-cpython-wasm`: its `build-info.json` names the old repository, and its two CI builds used the same folders.
+From `-r2` on, every release is built in two different folders.
 
 ## Licences
 
