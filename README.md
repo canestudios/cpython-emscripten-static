@@ -15,7 +15,7 @@ for example `cpython-3.11.8_numpy-2.4.6_emsdk-6.0.10-r2.zip`, with `SHA256SUMS` 
 release's page, or with the GitHub CLI, and check the zip:
 
 ```bash
-gh release download --repo canestudios/cpython-emscripten-static   # the latest release; name a tag for another
+gh release download --repo canestudios/cpython-emscripten-static --pattern '*'   # the latest release; name a tag for another
 sha256sum -c SHA256SUMS
 ```
 
