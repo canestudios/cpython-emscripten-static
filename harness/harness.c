@@ -12,7 +12,7 @@
 
 int main(int argc, char** argv)
 {
-	/* The host's folders: /cpw/python311.zip is the standard library, /harness/check.py the script. */
+	/* The host's folders: /cpw/python313.zip is the standard library, /harness/check.py the script. */
 	if (argc < 3)
 	{
 		fprintf(stderr, "usage: harness.js <build folder> <harness folder>\n");
@@ -40,7 +40,7 @@ int main(int argc, char** argv)
 	if (!PyStatus_Exception(Status))
 	{
 		Config.module_search_paths_set = 1;
-		Status = PyWideStringList_Append(&Config.module_search_paths, L"/cpw/python311.zip");
+		Status = PyWideStringList_Append(&Config.module_search_paths, L"/cpw/python313.zip");
 	}
 	if (!PyStatus_Exception(Status))
 	{

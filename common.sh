@@ -6,8 +6,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$ROOT/versions.env"
 
 TAG="cpython-${PYTHON_VERSION}_numpy-${NUMPY_VERSION}_emsdk-${EMSDK_VERSION}-r${REVISION}"
-PY_MINOR="${PYTHON_VERSION%.*}"  # 3.11: libpython3.11.a, include/python3.11
-PY_NODOT="${PY_MINOR/./}"        # 311: python311.zip
+PY_MINOR="${PYTHON_VERSION%.*}"  # 3.13: libpython3.13.a, include/python3.13
+PY_NODOT="${PY_MINOR/./}"        # 313: python313.zip
 WORK="${WORK:-$HOME/.cache/cpython-emscripten-static}"
 # Every build folder of this recipe revision: another tag never reuses them.
 CACHE="$WORK/$TAG"

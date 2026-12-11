@@ -36,7 +36,7 @@ worker.join()
 assert seen == [499500]
 
 names = sorted(os.listdir("/harness"))[:3]
-assert Path("/cpw/python311.zip").is_file() and json.__spec__.origin.startswith("/cpw/python311.zip")
+assert Path("/cpw/python313.zip").is_file() and json.__spec__.origin.startswith("/cpw/python313.zip")
 start = time.perf_counter()
 import email.message  # noqa: E402,F401  (a package import spread over several files)
 
