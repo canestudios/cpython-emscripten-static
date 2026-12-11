@@ -22,7 +22,7 @@ import zipfile
 from pathlib import Path
 
 source, target = Path(sys.argv[1]), Path(sys.argv[2])
-assert sys.version_info[:2] == (3, 11), sys.version
+assert sys.version_info[:2] == (3, 13), sys.version
 skipped = []
 
 
