@@ -54,7 +54,10 @@ if [ -n "${REBUILD:-}" ] || [ ! -f "$HOST/libpython$PY_MINOR.a" ]; then
       --with-build-python="$NATIVE" \
       CFLAGS="$CPYTHON_CFLAGS -ffile-prefix-map=$WORK=." LDFLAGS="-pthread"
   # pybuilddir.txt also writes the Wasm sysconfig data, which build_numpy.sh points Meson at.
-  emmake make -s -j"$JOBS" "libpython$PY_MINOR.a" pybuilddir.txt
+  # CPython 3.12 and later build hashlib's SHA-2 (HACL*) as a library of its own, which libpython's modules need.
+  HACL=()
+  if grep -q '^LIBHACL_SHA2_A=' Makefile; then HACL=(Modules/_hacl/libHacl_Hash_SHA2.a); fi
+  emmake make -s -j"$JOBS" "libpython$PY_MINOR.a" "${HACL[@]}" pybuilddir.txt
 fi
 cd "$HOST"
 
@@ -64,6 +67,7 @@ mkdir -p "$OUT/include/python$PY_MINOR" "$OUT/lib" "$OUT/licenses"
 cp -r "$SRC/Include/." "$OUT/include/python$PY_MINOR/"
 cp pyconfig.h "$OUT/include/python$PY_MINOR/"
 cp "libpython$PY_MINOR.a" Modules/_decimal/libmpdec/libmpdec.a Modules/expat/libexpat.a "$OUT/lib/"
+[ ! -f Modules/_hacl/libHacl_Hash_SHA2.a ] || cp Modules/_hacl/libHacl_Hash_SHA2.a "$OUT/lib/"
 BZIP2_DIR="$(port_dir bzip2 bzlib.h)"
 port_library "$OUT/lib/libbz2.a" "$BZIP2_DIR" \
   blocksort.c huffman.c crctable.c randtable.c compress.c decompress.c bzlib.c

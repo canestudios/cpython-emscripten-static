@@ -25,7 +25,7 @@ The zip holds:
 | --- | --- |
 | `include/python3.13/` | CPython's headers and the Wasm build's `pyconfig.h` |
 | `include/numpy/`, `include/numpy_builtins.inl` | NumPy's C headers as configured for Wasm, and a table of its extension modules (name, `PyInit_` function) |
-| `lib/*.a` | `libpython3.13.a` (the standard library's C modules built in), `libmpdec`, `libexpat`, `libbz2`, `libnumpy*.a` |
+| `lib/*.a` | `libpython3.13.a` (the standard library's C modules built in), `libmpdec`, `libexpat`, `libHacl_Hash_SHA2` (HACL*, part of CPython), `libbz2`, `libnumpy*.a` |
 | `python313.zip` | The standard library and NumPy's Python files, compiled to 3.13 bytecode, without sources |
 | `licenses/` | The licences of everything above |
 | `build-info.json` | Versions, recipe commit, compiler, build flags and the SHA-256 of every file |
