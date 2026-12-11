@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Writes the release archive from the outputs of build.sh, build_numpy.sh and make_zip.sh: include/, lib/,
-# python311.zip, licenses/ and build-info.json (versions, recipe commit, compiler, flags and the SHA-256 of every
+# python313.zip, licenses/ and build-info.json (versions, recipe commit, compiler, flags and the SHA-256 of every
 # file), as <dist>/<tag>.zip, with <dist>/SHA256SUMS. The intermediates (python-stdlib/, numpy-builtins.txt) stay
 # out. The archive is deterministic: sorted entries, fixed times and modes.
 #

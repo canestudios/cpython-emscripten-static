@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Packs the standard library and NumPy's Python files (python-stdlib/, from build.sh and build_numpy.sh) into
-# python311.zip, the one file a web build stages for them. Every module is compiled to bytecode by the native
+# python313.zip, the one file a web build stages for them. Every module is compiled to bytecode by the native
 # interpreter of the same version (same magic number) and stored without its source: the browser then neither
 # fetches thousands of small files nor compiles them on each load. Run after build_numpy.sh.
 #
@@ -22,7 +22,7 @@ import zipfile
 from pathlib import Path
 
 source, target = Path(sys.argv[1]), Path(sys.argv[2])
-assert sys.version_info[:2] == (3, 11), sys.version
+assert sys.version_info[:2] == (3, 13), sys.version
 skipped = []
 
 

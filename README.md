@@ -11,7 +11,7 @@ a desktop program links `libpython`.
 ## Releases
 
 Each [release](https://github.com/canestudios/cpython-emscripten-static/releases) is one zip named after its tag,
-for example `cpython-3.11.8_numpy-2.4.6_emsdk-6.0.10-r2.zip`, with `SHA256SUMS` next to it. Download both from the
+for example `cpython-3.13.17_numpy-2.4.6_emsdk-6.0.10-r1.zip`, with `SHA256SUMS` next to it. Download both from the
 release's page, or with the GitHub CLI, and check the zip:
 
 ```bash
@@ -23,10 +23,10 @@ The zip holds:
 
 | Path | What |
 | --- | --- |
-| `include/python3.11/` | CPython's headers and the Wasm build's `pyconfig.h` |
+| `include/python3.13/` | CPython's headers and the Wasm build's `pyconfig.h` |
 | `include/numpy/`, `include/numpy_builtins.inl` | NumPy's C headers as configured for Wasm, and a table of its extension modules (name, `PyInit_` function) |
-| `lib/*.a` | `libpython3.11.a` (the standard library's C modules built in), `libmpdec`, `libexpat`, `libbz2`, `libnumpy*.a` |
-| `python311.zip` | The standard library and NumPy's Python files, compiled to 3.11 bytecode, without sources |
+| `lib/*.a` | `libpython3.13.a` (the standard library's C modules built in), `libmpdec`, `libexpat`, `libHacl_Hash_SHA2` (HACL*, part of CPython), `libbz2`, `libnumpy*.a` |
+| `python313.zip` | The standard library and NumPy's Python files, compiled to 3.13 bytecode, without sources |
 | `licenses/` | The licences of everything above |
 | `build-info.json` | Versions, recipe commit, compiler, build flags and the SHA-256 of every file |
 
@@ -42,11 +42,11 @@ What every release targets:
 - **zlib is the host's.** The `zlib` module needs a wasm64, `-pthread` `libz.a`, which the host links. Unreal
   Engine links its own; elsewhere, Emscripten's zlib port compiled the way `harness/run.sh` compiles its stand-in
   works.
-- **A pruned standard library.** `python311.zip` leaves out tests, `idlelib`, `tkinter`, `turtle`, `ensurepip`,
+- **A pruned standard library.** `python313.zip` leaves out tests, `idlelib`, `tkinter`, `turtle`, `ensurepip`,
   `lib2to3`, `venv`, `distutils`, `pydoc_data` and `site-packages` (`build.sh`). pymalloc is off (configure's
   Emscripten default).
 
-A host points `PyConfig.module_search_paths` at `python311.zip`; `harness/harness.c` is a minimal example. Variants
+A host points `PyConfig.module_search_paths` at `python313.zip`; `harness/harness.c` is a minimal example. Variants
 other than wasm64 with pthreads would be published as extra assets with a suffix, for example `<tag>-wasm32.zip`.
 
 ## Used by
@@ -59,9 +59,9 @@ pins one release and installs it before every web build.
 On Linux x86_64 with a C compiler, the OpenSSL and zlib development packages, `curl`, `git` and `rsync`:
 
 ```bash
-bash build.sh          # CPython: include/, lib/libpython3.11.a, libmpdec, libexpat, libbz2, python-stdlib/
+bash build.sh          # CPython: include/, lib/libpython3.13.a, libmpdec, libexpat, libbz2, python-stdlib/
 bash build_numpy.sh    # NumPy: lib/libnumpy*.a, include/numpy, include/numpy_builtins.inl, python-stdlib/numpy
-bash make_zip.sh       # python311.zip: python-stdlib/ compiled to bytecode
+bash make_zip.sh       # python313.zip: python-stdlib/ compiled to bytecode
 bash pack.sh           # dist/<tag>.zip and dist/SHA256SUMS
 bash harness/run.sh    # links the archive's libraries into a small host and runs harness/check.py under node
 ```
