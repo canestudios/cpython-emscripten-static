@@ -67,7 +67,7 @@ bash pack.sh           # dist/<tag>.zip and dist/SHA256SUMS
 bash harness/run.sh    # links the archive's libraries into a small host and runs harness/check.py under node
 ```
 
-CPython 3.14 and 3.15 add a standalone browser REPL input bridge with a wasm32-only iovec layout. The wasm64 embedding build leaves that object out and uses the hostâ€™s Emscripten filesystem and WASI reads. The harness checks threaded execution, imports from the mounted archive, and exact CPython and NumPy versions.
+CPython 3.14 and 3.15 add a standalone browser REPL input bridge with a wasm32-only iovec layout. The wasm64 embedding build leaves that object out and uses the host Emscripten filesystem and WASI reads. The harness checks threaded execution, imports from the mounted archive, and exact CPython and NumPy versions.
 
 Each script takes the output folder as its argument (default `out/<tag>`). Downloads and build folders go to
 `$WORK` (default `~/.cache/cpython-emscripten-static`), one folder per tag, so a new version or revision never
