@@ -55,6 +55,12 @@ if [ -n "${REBUILD:-}" ] || [ ! -f "$HOST/libpython$PY_MINOR.a" ]; then
       --build="$("$SRC/config.guess")" \
       --with-build-python="$NATIVE" \
       CFLAGS="$CPYTHON_CFLAGS -ffile-prefix-map=$WORK=." LDFLAGS="-pthread"
+  # CPython 3.14+ adds a wasm32-only JS stdin bridge for its standalone REPL. The embedding
+  # host owns main, its filesystem and WASI fd_read. Keep Emscripten's native syscalls.
+  if [[ "$PY_MINOR" != 3.13 ]]; then
+    grep -q ' Python/emscripten_syscalls.o' Makefile
+    sed -i 's| Python/emscripten_syscalls\.o||g' Makefile
+  fi
   # pybuilddir.txt also writes the Wasm sysconfig data, which build_numpy.sh points Meson at.
   # CPython 3.12 and later build hashlib's SHA-2 (HACL*) as a library of its own, which libpython's modules need.
   mapfile -t HACL < <(sed -nE 's/^LIBHACL_[A-Z0-9_]+_(A|LIB_STATIC)= *(Modules\/[^ ]+\.a)$/\2/p' Makefile)

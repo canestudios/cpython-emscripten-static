@@ -51,14 +51,15 @@ fetch() {  # url, SHA-256, file: downloads once, and refuses a file whose hash d
     return
   fi
   mkdir -p "$(dirname "$file")"
-  curl -fsSL --retry 3 -o "$file.part" "$url"
-  actual="$(sha256_of "$file.part")"
+  local part="$file.$BASHPID.part"
+  curl -fsSL --retry 3 -o "$part" "$url"
+  actual="$(sha256_of "$part")"
   if [ "$actual" != "$expected" ]; then
-    rm -f "$file.part"
+    rm -f "$part"
     echo "SHA-256 mismatch for $url: expected $expected, got $actual" >&2
     exit 1
   fi
-  mv "$file.part" "$file"
+  mv "$part" "$file"
 }
 
 activate_emsdk() {  # the pinned emsdk, with its compiler installed and on PATH

@@ -16,6 +16,9 @@ if [ ! -x "$NATIVE" ] || [ ! -d "$HOST/build" ]; then
 fi
 
 activate_emsdk
+# emcc needs the system Python (with ctypes), even when the build venv is first on PATH.
+EMSDK_PYTHON="$(command -v python3)"
+export EMSDK_PYTHON
 
 # Build tools run on the native interpreter of the same version. pip is the wheel CPython's source bundles for
 # ensurepip, so the source's hash pins it; the tools are pinned by theirs.
