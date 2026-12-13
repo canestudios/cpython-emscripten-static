@@ -24,13 +24,18 @@ export LC_ALL=C
 CPYTHON_CFLAGS="-O3 -pthread"
 CPYTHON_CONFIGURE=(
   --host=wasm64-unknown-emscripten
-  --with-emscripten-target=browser
   --enable-wasm-pthreads
   --disable-wasm-dynamic-linking
   --disable-shared
   --disable-ipv6
   --without-ensurepip
 )
+
+if [[ "$PY_MINOR" == 3.13 ]]; then
+  CPYTHON_CONFIGURE+=(--with-emscripten-target=browser)
+else
+  CPYTHON_CONFIGURE+=(--without-system-libmpdec)
+fi
 
 out_dir() {  # the output folder: a script's argument, or out/<tag> in this repository
   realpath -m "${1:-$ROOT/out/$TAG}"
