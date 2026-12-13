@@ -16,6 +16,9 @@ if [ ! -x "$NATIVE" ] || [ ! -d "$HOST/build" ]; then
 fi
 
 activate_emsdk
+# emcc needs the system Python (with ctypes), even when the build venv is first on PATH.
+EMSDK_PYTHON="$(command -v python3)"
+export EMSDK_PYTHON
 
 # Build tools run on the native interpreter of the same version. pip is the wheel CPython's source bundles for
 # ensurepip, so the source's hash pins it; the tools are pinned by theirs.
@@ -86,7 +89,7 @@ MESON=("$TOOLS/bin/python" "$SRC/vendored-meson/meson/meson.py")
 PATH="$TOOLS/bin:$PATH" "${MESON[@]}" setup "$BUILD" "$SRC" --cross-file "$CACHE/emscripten-cross.ini" \
   -Dbuildtype=release -Db_ndebug=if-release -Dallow-noblas=true -Ddisable-optimization=true \
   -Dprefix=/ --python.install-env=auto
-PATH="$TOOLS/bin:$PATH" ninja -C "$BUILD"
+PATH="$TOOLS/bin:$PATH" ninja -j"$JOBS" -C "$BUILD"
 DESTDIR="$CACHE/numpy-install" PATH="$TOOLS/bin:$PATH" "${MESON[@]}" install -C "$BUILD" --quiet
 
 PKG="$(dirname "$(find "$CACHE/numpy-install" -name '__init__.py' -path '*/numpy/__init__.py' -print -quit)")"

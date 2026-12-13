@@ -14,7 +14,7 @@ OUT="$(out_dir "${1:-}")"
 NATIVE="$CACHE/build-native/python"
 [ -d "$OUT/python-stdlib" ] || { echo "No $OUT/python-stdlib: run build.sh and build_numpy.sh first" >&2; exit 1; }
 
-"$NATIVE" - "$OUT/python-stdlib" "$OUT/python$PY_NODOT.zip" <<'EOF'
+"$NATIVE" - "$OUT/python-stdlib" "$OUT/python$PY_NODOT.zip" "$PYTHON_VERSION" <<'EOF'
 import importlib.util
 import marshal
 import sys
@@ -22,7 +22,7 @@ import zipfile
 from pathlib import Path
 
 source, target = Path(sys.argv[1]), Path(sys.argv[2])
-assert sys.version_info[:2] == (3, 13), sys.version
+assert sys.version.split()[0] == sys.argv[3], sys.version
 skipped = []
 
 

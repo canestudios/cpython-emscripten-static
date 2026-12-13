@@ -25,7 +25,7 @@ if [ -z "${ZLIB:-}" ]; then
     inftrees.c trees.c uncompr.c zutil.c
 fi
 
-emcc -O2 -pthread -sMEMORY64=1 -I"$CPW/include/python$PY_MINOR" -I"$CPW/include" -c "$HARNESS/harness.c" \
+emcc -O2 -pthread -sMEMORY64=1 -I"$CPW/include/python$PY_MINOR" -I"$CPW/include" -DSTDLIB_ZIP="L\"/cpw/python$PY_NODOT.zip\"" -c "$HARNESS/harness.c" \
   -o "$BUILD/harness.o"
 LIBS=("$CPW"/lib/*.a "$ZLIB")
 em++ -O2 "$BUILD/harness.o" "${LIBS[@]}" -o "$BUILD/harness.js" \

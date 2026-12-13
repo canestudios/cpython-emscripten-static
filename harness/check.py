@@ -36,7 +36,10 @@ worker.join()
 assert seen == [499500]
 
 names = sorted(os.listdir("/harness"))[:3]
-assert Path("/cpw/python313.zip").is_file() and json.__spec__.origin.startswith("/cpw/python313.zip")
+info = json.loads(Path("/cpw/build-info.json").read_text())
+assert sys.version.split()[0] == info["python"] and np.__version__ == info["numpy"]
+stdlib = f"/cpw/python{sys.version_info.major}{sys.version_info.minor}.zip"
+assert Path(stdlib).is_file() and json.__spec__.origin.startswith(stdlib)
 start = time.perf_counter()
 import email.message  # noqa: E402,F401  (a package import spread over several files)
 

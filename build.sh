@@ -48,15 +48,22 @@ if [ -n "${REBUILD:-}" ] || [ ! -f "$HOST/libpython$PY_MINOR.a" ]; then
   # The libraries must not depend on where they were built. configure is called by a relative path, as
   # getpath.c records the source folder (VPATH), and the debug information maps $WORK (the build and emsdk's
   # sysroot) to ".".
-  CONFIG_SITE="$SRC/Tools/wasm/config.site-wasm32-emscripten" \
+  site="$SRC/Platforms/emscripten/config.site-wasm32-emscripten"
+  if [[ "$PY_MINOR" == 3.13 ]]; then site="$SRC/Tools/wasm/config.site-wasm32-emscripten"; fi
+  CONFIG_SITE="$site" \
     emconfigure "../Python-$PYTHON_VERSION/configure" -q "${CPYTHON_CONFIGURE[@]}" \
       --build="$("$SRC/config.guess")" \
       --with-build-python="$NATIVE" \
       CFLAGS="$CPYTHON_CFLAGS -ffile-prefix-map=$WORK=." LDFLAGS="-pthread"
+  # CPython 3.14+ adds a wasm32-only JS stdin bridge for its standalone REPL. The embedding
+  # host owns main, its filesystem and WASI fd_read. Keep Emscripten's native syscalls.
+  if [[ "$PY_MINOR" != 3.13 ]]; then
+    grep -q ' Python/emscripten_syscalls.o' Makefile
+    sed -i 's| Python/emscripten_syscalls\.o||g' Makefile
+  fi
   # pybuilddir.txt also writes the Wasm sysconfig data, which build_numpy.sh points Meson at.
   # CPython 3.12 and later build hashlib's SHA-2 (HACL*) as a library of its own, which libpython's modules need.
-  HACL=()
-  if grep -q '^LIBHACL_SHA2_A=' Makefile; then HACL=(Modules/_hacl/libHacl_Hash_SHA2.a); fi
+  mapfile -t HACL < <(sed -nE 's/^LIBHACL_[A-Z0-9_]+_(A|LIB_STATIC)= *(Modules\/[^ ]+\.a)$/\2/p' Makefile)
   emmake make -s -j"$JOBS" "libpython$PY_MINOR.a" "${HACL[@]}" pybuilddir.txt
 fi
 cd "$HOST"
@@ -67,7 +74,7 @@ mkdir -p "$OUT/include/python$PY_MINOR" "$OUT/lib" "$OUT/licenses"
 cp -r "$SRC/Include/." "$OUT/include/python$PY_MINOR/"
 cp pyconfig.h "$OUT/include/python$PY_MINOR/"
 cp "libpython$PY_MINOR.a" Modules/_decimal/libmpdec/libmpdec.a Modules/expat/libexpat.a "$OUT/lib/"
-[ ! -f Modules/_hacl/libHacl_Hash_SHA2.a ] || cp Modules/_hacl/libHacl_Hash_SHA2.a "$OUT/lib/"
+cp Modules/_hacl/libHacl*.a "$OUT/lib/"
 BZIP2_DIR="$(port_dir bzip2 bzlib.h)"
 port_library "$OUT/lib/libbz2.a" "$BZIP2_DIR" \
   blocksort.c huffman.c crctable.c randtable.c compress.c decompress.c bzlib.c

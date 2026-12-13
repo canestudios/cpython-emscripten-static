@@ -24,13 +24,18 @@ export LC_ALL=C
 CPYTHON_CFLAGS="-O3 -pthread"
 CPYTHON_CONFIGURE=(
   --host=wasm64-unknown-emscripten
-  --with-emscripten-target=browser
   --enable-wasm-pthreads
   --disable-wasm-dynamic-linking
   --disable-shared
   --disable-ipv6
   --without-ensurepip
 )
+
+if [[ "$PY_MINOR" == 3.13 ]]; then
+  CPYTHON_CONFIGURE+=(--with-emscripten-target=browser)
+else
+  CPYTHON_CONFIGURE+=(--without-system-libmpdec)
+fi
 
 out_dir() {  # the output folder: a script's argument, or out/<tag> in this repository
   realpath -m "${1:-$ROOT/out/$TAG}"
@@ -46,14 +51,15 @@ fetch() {  # url, SHA-256, file: downloads once, and refuses a file whose hash d
     return
   fi
   mkdir -p "$(dirname "$file")"
-  curl -fsSL --retry 3 -o "$file.part" "$url"
-  actual="$(sha256_of "$file.part")"
+  local part="$file.$BASHPID.part"
+  curl -fsSL --retry 3 -o "$part" "$url"
+  actual="$(sha256_of "$part")"
   if [ "$actual" != "$expected" ]; then
-    rm -f "$file.part"
+    rm -f "$part"
     echo "SHA-256 mismatch for $url: expected $expected, got $actual" >&2
     exit 1
   fi
-  mv "$file.part" "$file"
+  mv "$part" "$file"
 }
 
 activate_emsdk() {  # the pinned emsdk, with its compiler installed and on PATH

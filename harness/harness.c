@@ -40,7 +40,7 @@ int main(int argc, char** argv)
 	if (!PyStatus_Exception(Status))
 	{
 		Config.module_search_paths_set = 1;
-		Status = PyWideStringList_Append(&Config.module_search_paths, L"/cpw/python313.zip");
+		Status = PyWideStringList_Append(&Config.module_search_paths, STDLIB_ZIP);
 	}
 	if (!PyStatus_Exception(Status))
 	{

@@ -11,7 +11,7 @@ a desktop program links `libpython`.
 ## Releases
 
 Each [release](https://github.com/canestudios/cpython-emscripten-static/releases) is one zip named after its tag,
-for example `cpython-3.13.17_numpy-2.4.6_emsdk-6.0.10-r1.zip`, with `SHA256SUMS` next to it. Download both from the
+for example `cpython-3.13.17_numpy-2.5.5_emsdk-6.0.10-r1.zip`, with `SHA256SUMS` next to it. Download both from the
 release's page, or with the GitHub CLI, and check the zip:
 
 ```bash
@@ -52,19 +52,22 @@ other than wasm64 with pthreads would be published as extra assets with a suffix
 ## Used by
 
 [UnrealPy](https://unrealpy.canestudios.xyz) links these libraries into Unreal Engine 5.9 web builds. Its plugin
-pins one release and installs it before every web build.
+pins a separate release for each Python minor and installs the selected SDK before linking.
 
 ## Building
 
 On Linux x86_64 with a C compiler, the OpenSSL and zlib development packages, `curl`, `git` and `rsync`:
 
 ```bash
+export PYTHON_PROFILE=3.13  # 3.13 (default), 3.14 or 3.15, each with NumPy 2.5.5
 bash build.sh          # CPython: include/, lib/libpython3.13.a, libmpdec, libexpat, libbz2, python-stdlib/
 bash build_numpy.sh    # NumPy: lib/libnumpy*.a, include/numpy, include/numpy_builtins.inl, python-stdlib/numpy
 bash make_zip.sh       # python313.zip: python-stdlib/ compiled to bytecode
 bash pack.sh           # dist/<tag>.zip and dist/SHA256SUMS
 bash harness/run.sh    # links the archive's libraries into a small host and runs harness/check.py under node
 ```
+
+CPython 3.14 and 3.15 add a standalone browser REPL input bridge with a wasm32-only iovec layout. The wasm64 embedding build leaves that object out and uses the host Emscripten filesystem and WASI reads. The harness checks threaded execution, imports from the mounted archive, and exact CPython and NumPy versions.
 
 Each script takes the output folder as its argument (default `out/<tag>`). Downloads and build folders go to
 `$WORK` (default `~/.cache/cpython-emscripten-static`), one folder per tag, so a new version or revision never
